@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Video Calling App</title>
+    <style>
+        /* Page ko sundar banane ke liye CSS */
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f7f7f7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            background-color: #28a745; /* Green color */
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        /* Video call UI ke liye container */
+        #video-call-container {
+            width: 100%;
+            height: 100vh;
+            display: none; /* Shuru mein chupa hua rahega */
+        }
+        .home-page {
+            display: block; /* Shuru mein dikhega */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Shuruwat ka Page jahan User ID dalega -->
+    <div id="home-page" class="container">
+        <h1>Mera Video Call App</h1>
+        <p>Apna khud ka free video calling app banane ke liye, niche diye gaye steps follow karein.</p>
+        <div class="input-group">
+            <label for="appId">Aapki ZegoCloud AppID:</label>
+            <input type="text" id="appId" placeholder="Yahan apni AppID dalein">
+        </div>
+        <div class="input-group">
+            <label for="appSign">Aapki ZegoCloud AppSign (Server Secret):</label>
+            <input type="text" id="appSign" placeholder="Yahan apna AppSign dalein">
+        </div>
+        <button id="startCallBtn">Call Shuru Karein</button>
+    </div>
+
+    <!-- Video Call ka Interface yahan dikhega -->
+    <div id="video-call-container"></div>
+
+    <!-- ZegoCloud ka SDK (Software Development Kit) internet se import karna -->
+    <script src="https://unpkg.com/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"></script>
+
+    <script>
+        // "Call Shuru Karein" button par click karne par yeh function chalega
+        document.getElementById('startCallBtn').addEventListener('click', function() {
+            // Step 1: Input fields se AppID aur AppSign lena
+            const appID_str = document.getElementById('appId').value.trim();
+            const serverSecret = document.getElementById('appSign').value.trim();
+
+            if (!appID_str || !serverSecret) {
+                alert('Barae meharbani, AppID aur AppSign dono dalein.');
+                return;
+            }
+
+            const appID = parseInt(appID_str);
+
+            // Step 2: Homepage ko chupana aur video container ko dikhana
+            document.getElementById('home-page').style.display = 'none';
+            document.getElementById('video-call-container').style.display = 'block';
+
+            // Step 3: Ek random UserID aur sabit RoomID banana
+            const userID = 'user_' + Math.floor(Math.random() * 10000);
+            const userName = 'User_' + userID;
+            const roomID = "my_video_call_room_123";
+
+            // Step 4: Authentication ke liye Kit Token generate karna. [1]
+            // Yaad rakhein: Yeh tarika sirf testing ke liye hai. Asal app mein token aapke server par banna chahiye. [1]
+            const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(
+                appID,
+                serverSecret,
+                roomID,
+                userID,
+                userName
+            );
+
+            // Step 5: ZegoUIKitPrebuilt ka instance banana
+            const zp = ZegoUIKitPrebuilt.create(kitToken);
+
+            // Step 6: Room join karna aur video call UI set karna
+            zp.joinRoom({
+                container: document.querySelector("#video-call-container"),
+                scenario: {
+                    mode: ZegoUIKitPrebuilt.OneONoneCall, // One-to-one call set karna
+                },
+                // Call UI ki anay configurations
+                showPreJoinView: true, // Call join karne se pehle preview dikhana
+                turnOnMicrophoneWhenJoining: true, // Join karte waqt Mic on rahega
+                turnOnCameraWhenJoining: true, // Join karte waqt Camera on rahega
+                showMyCameraToggleButton: true, // Camera on/off ka button dikhana
+                showMyMicrophoneToggleButton: true, // Mic on/off ka button dikhana
+                showAudioVideoSettingsButton: true, // Settings ka button
+                showScreenSharingButton: true, // Screen share ka button
+                showLeavingView: true, // Call chhodne ke baad ka view dikhana
+                onLeaveRoom: () => {
+                    // Call chhodne ke baad wapas homepage par aa jana
+                    window.location.reload();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
